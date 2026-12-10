@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A simple, responsive vehicle arrival inspection checklist for automotive workshops.">
+  <meta name="theme-color" content="#101114">
+  <title>Vehicle Inspection Checklist</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Workshop inspection home">
+      <span class="brand-mark">VS</span>
+      <span><strong>WORKSHOP</strong><small>VEHICLE INSPECTION</small></span>
+    </a>
+    <div class="top-actions">
+      <span class="local-badge"><i></i> Saved on this device</span>
+      <button class="button button-ghost" id="clearButton" type="button">Clear form</button>
+      <button class="button button-primary" id="printButton" type="button">Print report</button>
+    </div>
+  </header>
+
+  <main class="page" id="top">
+    <section class="page-heading">
+      <div>
+        <p class="eyebrow">SERVICE INTAKE · 01</p>
+        <h1>Vehicle arrival <span>inspection</span></h1>
+        <p class="intro">Record the vehicle's condition before work begins. Complete the details, mark each inspection item, and add notes for anything that needs attention.</p>
+      </div>
+      <div class="report-stamp"><span>INSPECTION</span><strong id="reportNumber">VS-NEW</strong><small id="todayLabel"></small></div>
+    </section>
+
+    <form id="inspectionForm">
+      <section class="panel">
+        <div class="section-title"><div><span class="step">01</span><div><h2>Booking & customer</h2><p>Link this inspection to a new job or an existing appointment.</p></div></div><span class="required-note">* Required fields</span></div>
+        <div class="form-grid four-cols">
+          <label class="field"><span>Inspection type</span><select id="inspectionType"><option>New walk-in</option><option>Existing appointment</option><option>Return visit</option></select></label>
+          <label class="field"><span>Booking / job reference</span><input id="bookingRef" placeholder="e.g. BK-00125"></label>
+          <label class="field"><span>Customer name <b>*</b></span><input id="customerName" required placeholder="Customer name"></label>
+          <label class="field"><span>Contact number</span><input id="phone" type="tel" placeholder="Phone number"></label>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="section-title"><div><span class="step">02</span><div><h2>Vehicle details</h2><p>Confirm the vehicle identity and condition at arrival.</p></div></div></div>
+        <div class="form-grid four-cols">
+          <label class="field"><span>Registration number <b>*</b></span><input id="registration" required placeholder="ABC-1234"></label>
+          <label class="field"><span>Make</span><input id="make" placeholder="e.g. Toyota"></label>
+          <label class="field"><span>Model</span><input id="model" placeholder="e.g. Prius"></label>
+          <label class="field"><span>Year</span><input id="year" type="number" min="1950" max="2099" placeholder="2022"></label>
+          <label class="field"><span>Odometer (km)</span><input id="odometer" type="number" min="0" placeholder="Mileage"></label>
+          <label class="field"><span>Fuel level</span><select id="fuel"><option value="">Select level</option><option>Empty</option><option>1/4</option><option>1/2</option><option>3/4</option><option>Full</option></select></label>
+          <label class="field"><span>Received date & time</span><input id="receivedAt" type="datetime-local"></label>
+          <label class="field"><span>Inspected by</span><input id="inspectedBy" placeholder="Staff member"></label>
+        </div>
+      </section>
+
+      <section class="panel checklist-panel">
+        <div class="section-title"><div><span class="step">03</span><div><h2>Vehicle condition checklist</h2><p>Choose the condition for every item. Add a note wherever attention is required.</p></div></div><div class="legend"><span><i class="dot good"></i> Good</span><span><i class="dot attention"></i> Attention</span><span><i class="dot na"></i> N/A</span></div></div>
+        <div id="checklistGroups" class="checklist-groups"></div>
+        <div class="checklist-footer"><span id="progressText">0 of 0 items checked</span><div class="progress-track"><span id="progressBar"></span></div><strong id="progressPercent">0%</strong></div>
+      </section>
+
+      <section class="panel">
+        <div class="section-title"><div><span class="step">04</span><div><h2>Existing damage & additional notes</h2><p>Describe scratches, dents, missing items or customer instructions.</p></div></div></div>
+        <div class="form-grid two-cols">
+          <label class="field"><span>Pre-existing damage / marks</span><textarea id="damageNotes" rows="4" placeholder="Describe the location and condition of any existing damage..."></textarea></label>
+          <label class="field"><span>Customer instructions / other notes</span><textarea id="customerNotes" rows="4" placeholder="Record special instructions, valuables declared, or other observations..."></textarea></label>
+        </div>
+        <label class="field photo-field"><span>Reference photos (optional)</span><input id="photos" type="file" accept="image/*" multiple><small>Photo previews are temporary and are not saved in the browser or included in the printed report.</small><div id="photoPreview" class="photo-preview" aria-live="polite"></div></label>
+      </section>
+
+      <section class="panel signoff-panel">
+        <div class="section-title"><div><span class="step">05</span><div><h2>Confirmation</h2><p>Record who completed and acknowledged the inspection.</p></div></div></div>
+        <div class="confirmation-copy">I confirm that the vehicle condition has been recorded to the best of my knowledge at the time of arrival. Any additional findings should be discussed with the customer before work proceeds.</div>
+        <div class="form-grid two-cols signoff-grid">
+          <label class="field"><span>Staff name</span><input id="staffSignoff" placeholder="Name of staff member"></label>
+          <label class="field"><span>Customer acknowledgement (name)</span><input id="customerSignoff" placeholder="Customer / representative name"></label>
+        </div>
+        <label class="check-field"><input id="acknowledged" type="checkbox"><span>Customer has been informed of the recorded pre-existing damage and inspection notes.</span></label>
+      </section>
+
+      <div class="form-actions"><p>Changes are saved automatically in this browser.</p><div><button class="button button-ghost" id="exportButton" type="button">Export JSON</button><button class="button button-primary" type="submit">Save inspection</button></div></div>
+      <div id="statusMessage" class="status-message" role="status" aria-live="polite"></div>
+    </form>
+
+    <footer class="footer"><span>VEHICLE ARRIVAL INSPECTION</span><span>Starter project · No server connection</span></footer>
+  </main>
+</body>
+</html>
